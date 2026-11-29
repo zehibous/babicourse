@@ -40,3 +40,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /data
+
+# Fichiers lourds de la vidéo (gardés sur l'ordinateur, pas sur GitHub)
+/marketing/video/video.mp4
+/marketing/video/frames
+/marketing/video/test-*.png
+/marketing/*.mp3
+/marketing/video-captures

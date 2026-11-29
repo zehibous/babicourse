@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Montage vidéo</title>
+<!--
+  Modèle de montage motion design 1080x1920.
+  NE MODIFIER QUE LE BLOC "CONFIG" DU SCRIPT (couleurs, textes, tableaux de temps).
+  Vidéo BabiCourse (TikTok) : captures ../video-captures/, logo ../logo/, voix ../voix-off.mp3.
+  render.cjs appelle window.render(t) pour chaque image.
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:"Segoe UI",Arial,sans-serif}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+.abs{position:absolute}
+.blob{position:absolute;border-radius:50%}
+#hook{left:0;top:0;width:1080px;height:1920px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.hl{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;padding:0 40px}
+.hw{font-size:128px;font-weight:900;color:#fff;line-height:1.05;display:inline-block;position:relative}
+.hw.or{color:var(--accent)}
+.strike{position:absolute;height:16px;background:#ef4444;border-radius:8px;left:0;top:55%;width:0}
+#logo{left:0;width:1080px;top:0;height:1920px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#logo img,#end img{border-radius:22%;box-shadow:0 0 0 12px #fff,0 30px 60px rgba(0,0,0,.3)}
+#logo img{width:300px;height:300px}
+.word{font-size:150px;font-weight:900;color:#fff;letter-spacing:-3px;margin-top:20px}
+.word span{color:var(--accent2)}
+#head{left:60px;right:60px;top:110px;height:270px;display:flex;align-items:center;justify-content:center;text-align:center}
+#head .in{font-size:78px;font-weight:800;color:#fff;line-height:1.08}
+#head .w{display:inline-block}
+#head em{font-style:normal;color:var(--accent)}
+#pill{left:0;width:1080px;top:350px;display:flex;justify-content:center}
+#pill div{background:var(--accent);color:#422006;font-size:40px;font-weight:800;padding:8px 30px;border-radius:40px}
+#phone{left:226px;top:420px;width:628px;height:1326px;border-radius:72px;background:#0b1220;padding:14px;box-shadow:0 40px 80px rgba(0,0,0,.35)}
+#screen{position:relative;width:600px;height:1298px;border-radius:58px;overflow:hidden;background:#f8fafc}
+.shot{position:absolute;left:0;top:0;width:600px;height:1298px;overflow:hidden}
+.zw{position:absolute;left:0;top:0;width:600px;height:1298px}
+.zw img{width:600px;display:block}
+.ring{position:absolute;border:7px solid var(--ring);border-radius:22px;box-shadow:0 0 0 6px rgba(245,158,11,.25)}
+.tap{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:6px solid #fff;background:rgba(255,255,255,.35)}
+.bar{position:absolute;border-radius:12px}
+#sub{left:50px;right:50px;top:1764px;height:140px;display:flex;align-items:center;justify-content:center;text-align:center}
+#sub div{font-size:40px;font-weight:600;color:#fff;line-height:1.22;background:rgba(0,0,0,.35);padding:10px 26px;border-radius:22px}
+.card{position:absolute;background:#fff;border-radius:30px;box-shadow:0 24px 50px rgba(0,0,0,.28);padding:26px 34px}
+.card .lab{font-size:30px;color:#64748b;font-weight:600}
+.card .num{font-size:58px;color:#0f172a;font-weight:900;white-space:nowrap}
+.chip{position:absolute;font-size:40px;font-weight:800;padding:14px 34px;border-radius:40px;box-shadow:0 14px 30px rgba(0,0,0,.25);white-space:nowrap}
+#end{left:0;top:0;width:1080px;height:1920px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#end img{width:260px;height:260px}
+#slogan{font-size:62px;font-weight:800;color:#fff;margin-top:40px;text-align:center;line-height:1.15;padding:0 60px}
+#slogan .w{display:inline-block}
+#url{margin-top:70px;background:#fff;color:var(--bg);font-size:50px;font-weight:800;padding:22px 44px;border-radius:50px;min-height:110px;min-width:120px}
+#cta{margin-top:34px;background:var(--ring);color:#fff;font-size:46px;font-weight:800;padding:20px 50px;border-radius:50px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" id="b1"></div>
+  <div class="blob" id="b2"></div>
+  <div class="blob" id="b3"></div>
+  <div id="hook" class="abs"></div>
+  <div id="logo" class="abs"><img alt=""><div class="word" id="lw"></div></div>
+  <div id="head" class="abs"><div class="in"></div></div>
+  <div id="pill" class="abs"><div></div></div>
+  <div id="phone" class="abs"><div id="screen"></div></div>
+  <div id="overlays"></div>
+  <div id="end" class="abs">
+    <img alt="">
+    <div class="word" id="ew"></div>
+    <div id="slogan"></div>
+    <div id="url"></div>
+    <div id="cta"></div>
+  </div>
+  <div id="sub" class="abs"><div></div></div>
+</div>
+<script>
+/* ========================= CONFIG ========================= */
+// Vidéo BabiCourse (TikTok) — voix off marketing/voix-off.mp3 (61,3 s), captures ../video-captures/
+const CFG = {
+  bg: "#1c1917", accent: "#fb923c", accent2: "#f97316", ring: "#ea580c",
+  blobs: ["rgba(234,88,12,.32)", "rgba(251,146,60,.14)", "rgba(255,255,255,.05)"],
+  logo: "../logo/babicourse-icone.png",      // icône officielle de l'appli
+  brandHtml: "Babi<span>Course</span>",
+  captures: "../video-captures/", ext: ".png",
+  captureWidth: 1170,
+  // Accroche : « Vos livreurs sont où ? » puis « Tu es où ? » barré (fini les appels)
+  hook: { lines: [["Vos", "livreurs"], ["sont", "*où", "?"], ["~« Tu es où ? »"]], wordGap: 0.6, strikeAt: 4.9, out: 5.85 },
+  logoShow: [6.1, 8.1],
+  phone: [7.9, 54.3],
+  end: { at: 54.4, slogan: "Vos livreurs, en direct.", sloganAt: 55.6,
+         url: "babicourse.digit-agence.com", urlAt: 57.6, cta: "Essayer gratuitement", ctaAt: 60.2 },
+  duration: 62,
+};
+// [capture, début, fin, zoom?]  zoom = [échelle départ, échelle fin, x, y] en pixels de capture
+const SHOTS = [
+  ["01-accueil", 7.9, 12.6, [1, 1.1, 585, 250]],            // 0  Découvrez BabiCourse
+  ["05-livreurs", 12.6, 17.7, [1, 1.08, 585, 250]],        // 1  Enregistrez vos livreurs
+  ["06-nouvelle-livraison", 17.7, 22.9, [1, 1.08, 585, 250]], // 2  Créez une livraison
+  ["07-livraison-creee", 22.9, 26.3, [1, 1.12, 400, 250]], // 3  WhatsApp en 1 clic
+  ["08-livreur-demarrer", 26.3, 30.3],                      // 4  Démarrer la course
+  ["09-livreur-en-route", 30.3, 32.8, [1, 1.1, 585, 2150]], // 5  C'est parti
+  ["03-carte-en-direct", 32.8, 37.1, [1, 1.12, 600, 250]],  // 6  Tous les livreurs sur la carte
+  ["04-courses-en-cours", 37.1, 44.4, [1, 1.06, 585, 1250]],// 7  Distance, temps, arrivée + arrivé
+  ["10-signal-perdu", 44.4, 48.8, [1, 1.05, 585, 1200]],    // 8  Signal perdu
+  ["11-historique", 48.8, 51.4, [1, 1.08, 585, 250]],       // 9  Historique
+  ["02-essai-etape1", 51.4, 54.5],                          // 10 Gratuit
+];
+// [n° écran (index dans SHOTS), x1, y1, x2, y2, début, fin, "ring" | "tap"]  (pixels de capture)
+const MARKS = [
+  [1, 70, 560, 1100, 1240, 14.9, 17.5, "ring"],     // formulaire nom / téléphone / plaque
+  [2, 50, 434, 1120, 545, 17.9, 19.2, "ring"],       // livreur choisi
+  [2, 50, 1010, 1122, 1488, 19.3, 22.7, "ring"],     // destination + repère
+  [3, 123, 999, 677, 1112, 23.2, 26.1, "ring"],      // bouton WhatsApp
+  [3, 400, 1055, 0, 0, 24.0, 24.7, "tap"],
+  [4, 48, 1842, 1122, 2010, 28.2, 30.2, "ring"],     // Démarrer la course
+  [4, 585, 1925, 0, 0, 29.1, 29.8, "tap"],
+  [5, 90, 2060, 1080, 2260, 30.5, 32.7, "ring"],     // Position partagée · Encore 8,9 km
+  [7, 87, 996, 1083, 1155, 38.2, 41.4, "ring"],      // Reste / Temps / Arrivée
+  [7, 699, 1470, 1083, 1530, 41.8, 44.3, "ring"],    // Arrivé à destination
+  [8, 48, 532, 1122, 842, 44.7, 46.8, "ring"],       // bandeau Signal perdu
+  [8, 85, 2080, 1045, 2140, 46.8, 48.7, "ring"],     // Signal perdu — Appeler
+  [9, 918, 507, 1071, 567, 49.2, 51.3, "ring"],      // Livrée
+];
+// [début, titre]  <em>…</em> = couleur d'accent ; dernier titre vide pour effacer
+const HEADS = [
+  [8.1, "Vos livreurs <em>en direct</em>"],
+  [12.7, "<em>1.</em> Enregistrez vos livreurs"],
+  [17.8, "<em>2.</em> Créez une livraison"],
+  [23.0, "Envoyé par <em>WhatsApp</em>"],
+  [26.4, "<em>3.</em> Le livreur démarre"],
+  [32.9, "Tous vos livreurs <em>sur la carte</em>"],
+  [37.2, "Distance, temps, <em>arrivée</em>"],
+  [41.7, "Prévenu à <em>l'arrivée</em>"],
+  [44.5, "Alerte <em>signal perdu</em>"],
+  [48.9, "Tout est dans <em>l'historique</em>"],
+  [51.5, "<em>Gratuit</em> pendant le lancement"],
+  [54.3, ""],
+];
+// [début, fin, texte]  étiquette sous le titre
+const PILLS = [[12.8, 17.6, "Une seule fois"], [31.3, 32.8, "Rien à installer"]];
+// [début, texte]  2 lignes maxi ; dernier vide
+const SUBS = [
+  [0.0, "Vos livreurs sont partis…"],
+  [1.6, "… et vous ne savez pas où ils sont ?"],
+  [3.5, "Fini les appels pour demander : « Tu es où ? »"],
+  [6.3, "Découvrez BabiCourse :"],
+  [8.1, "vous suivez vos livreurs en direct, sur une carte, jusqu'à la destination."],
+  [12.7, "Enregistrez vos livreurs une seule fois :"],
+  [14.9, "nom, téléphone et immatriculation."],
+  [17.8, "Créez une livraison :"],
+  [19.2, "choisissez le livreur et l'adresse,"],
+  [21.0, "avec un repère si besoin."],
+  [23.0, "Le lien part au livreur par WhatsApp,"],
+  [24.7, "en un seul clic."],
+  [26.4, "Il l'ouvre sur son téléphone,"],
+  [28.1, "il appuie sur « Démarrer la course »…"],
+  [30.4, "… et c'est parti. Rien à installer."],
+  [32.9, "Sur votre carte, vous voyez tous vos livreurs en même temps, avec leur trajet."],
+  [37.2, "Pour chacun : la distance qui reste,"],
+  [39.2, "le temps, et l'heure d'arrivée."],
+  [41.7, "Vous êtes prévenu dès qu'un livreur arrive à destination."],
+  [44.6, "Et si un livreur ne donne plus de nouvelles, BabiCourse vous alerte tout de suite."],
+  [48.9, "Chaque livraison est gardée dans l'historique."],
+  [51.5, "BabiCourse est gratuit"],
+  [52.6, "pendant la phase de lancement."],
+  [54.5, "BabiCourse. Vos livreurs, en direct."],
+  [57.6, "Essayez sur babicourse.digit-agence.com"],
+  [61.6, ""],
+];
+// [libellé, valeur (nombre = compteur, texte = fixe), suffixe, début, fin, gauche, haut, style?]
+const CARDS = [
+  ["Livreurs suivis", 3, "", 33.6, 37.0, 790, 1060],
+  ["Reste", "3,7 km", "", 38.4, 41.5, 20, 900],
+  ["Temps", "5 min", "", 38.9, 41.5, 20, 1100],
+  ["Arrivée", "~12:59", "", 39.4, 41.5, 790, 1000],
+  ["Pendant le lancement", "Gratuit", "", 51.8, 54.3, 190, 1120, { width: "700px", textAlign: "center", border: "6px solid #ea580c" }],
+];
+// [texte, fond, couleur texte, début, fin, gauche, haut]
+const CHIPS = [
+  ["👤 Nom", "#fff", "#c2410c", 15.0, 17.6, 20, 820],
+  ["📱 Téléphone", "#fff", "#c2410c", 15.5, 17.6, 20, 940],
+  ["🏍️ Plaque", "#fff", "#c2410c", 16.0, 17.6, 20, 1060],
+  ["📍 Repère", "#fff", "#c2410c", 20.6, 22.8, 720, 1000],
+  ["✓ 1 clic", "#25D366", "#fff", 24.5, 26.2, 720, 820],
+  ["📍 Arrivé !", "#dcfce7", "#166534", 42.0, 44.3, 700, 900],
+  ["📞 Appeler", "#fff", "#c2410c", 47.0, 48.7, 720, 1020],
+  ["✓ Livrée", "#16a34a", "#fff", 49.5, 51.3, 740, 900],
+];
+// Chrono facultatif (null pour aucun) : [début, fin, secondes affichées, gauche, haut]
+const TIMER = null;
+// [n° écran, x, y, largeur, hauteur, % départ, % fin, début, durée]  (pixels de capture)
+const BARS = [];
+/* ======================= FIN CONFIG ======================= */
+
+const S = 600 / CFG.captureWidth;
+const END = CFG.duration;
+const root = document.documentElement.style;
+root.setProperty("--bg", CFG.bg); root.setProperty("--accent", CFG.accent);
+root.setProperty("--accent2", CFG.accent2); root.setProperty("--ring", CFG.ring);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const eOut = (x) => 1 - Math.pow(1 - x, 3);
+const eBack = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const win = (t, a, b, fi = 0.25, fo = 0.25) => Math.min(prog(t, a, a + fi), 1 - prog(t, b - fo, b));
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Math.round(n).toLocaleString("fr-FR").replace(/\s/g, " ");
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+// Fond
+[[900, -300, -250], [700, 600, 1350], [500, 700, 200]].forEach(([s], i) => Object.assign($("b" + (i + 1)).style, { width: s + "px", height: s + "px", background: CFG.blobs[i] }));
+// Accroche
+const strikes = [];
+CFG.hook.lines.forEach((line) => {
+  const l = el("div", "hl");
+  line.forEach((w) => {
+    const acc = w[0] === "*" || w[0] === "~";
+    const s = el("span", "hw" + (acc ? " or" : ""), acc ? w.slice(1) : w);
+    if (w[0] === "~") { const k = el("i", "strike"); s.appendChild(k); strikes.push(k); }
+    l.appendChild(s);
+  });
+  $("hook").appendChild(l);
+});
+// Logo + fin
+document.querySelectorAll("#logo img, #end img").forEach((i) => (i.src = CFG.logo));
+$("lw").innerHTML = $("ew").innerHTML = CFG.brandHtml;
+$("slogan").innerHTML = CFG.end.slogan.split(" ").map((w) => `<span class="w">${w}</span>`).join(" ");
+$("cta").textContent = CFG.end.cta;
+
+// Écrans
+const screen = $("screen");
+const shotEls = SHOTS.map(([name]) => {
+  const d = el("div", "shot"), z = el("div", "zw"), img = el("img");
+  img.src = CFG.captures + name + CFG.ext;
+  z.appendChild(img); d.appendChild(z); screen.appendChild(d);
+  return { d, z };
+});
+const markEls = MARKS.map((m) => {
+  const e = el("div", m[7]);
+  if (m[7] === "ring") {
+    const p = 10;
+    Object.assign(e.style, { left: (m[1] * S - p) + "px", top: (m[2] * S - p) + "px", width: ((m[3] - m[1]) * S + 2 * p) + "px", height: ((m[4] - m[2]) * S + 2 * p) + "px" });
+  } else Object.assign(e.style, { left: m[1] * S + "px", top: m[2] * S + "px" });
+  shotEls[m[0]].z.appendChild(e);
+  return e;
+});
+const barEls = BARS.map(([i, x, y, w, h]) => {
+  const track = el("div", "bar"), fill = el("div", "bar");
+  Object.assign(track.style, { left: x * S + "px", top: y * S + "px", width: w * S + "px", height: h * S + "px", background: "#f1f5f9" });
+  Object.assign(fill.style, { left: x * S + "px", top: y * S + "px", height: h * S + "px", background: CFG.bg });
+  shotEls[i].z.append(track, fill);
+  return fill;
+});
+
+// Par-dessus
+const ov = $("overlays");
+const cardEls = CARDS.map(([lab, val, suf, , , x, y, st]) => {
+  const e = el("div", "card", `<div class="lab">${lab}</div><div class="num"></div>`);
+  Object.assign(e.style, { left: x + "px", top: y + "px" }, st || {});
+  ov.appendChild(e);
+  return { e, n: e.querySelector(".num") };
+});
+const chipEls = CHIPS.map(([txt, bg, fg, , , x, y]) => {
+  const e = el("div", "chip", txt);
+  Object.assign(e.style, { left: x + "px", top: y + "px", background: bg, color: fg });
+  ov.appendChild(e);
+  return e;
+});
+let timer = null;
+if (TIMER) {
+  timer = el("div", "abs", `<svg width="190" height="190" viewBox="0 0 190 190"><circle cx="95" cy="95" r="80" fill="#fff"/><circle cx="95" cy="95" r="64" fill="none" stroke="#e2e8f0" stroke-width="16"/><circle class="arc" cx="95" cy="95" r="64" fill="none" stroke="${CFG.ring}" stroke-width="16" stroke-linecap="round" transform="rotate(-90 95 95)" stroke-dasharray="402" stroke-dashoffset="402"/><text class="tt" x="95" y="110" text-anchor="middle" font-size="44" font-weight="900" fill="#0f172a" font-family="Segoe UI">0 s</text></svg>`);
+  Object.assign(timer.style, { left: TIMER[3] + "px", top: TIMER[4] + "px" });
+  ov.appendChild(timer);
+}
+
+const headIn = document.querySelector("#head .in");
+let headIdx = -1;
+function setHead(i) {
+  headIdx = i;
+  headIn.innerHTML = HEADS[i][1].replace(/(<em>.*?<\/em>)|([^\s<]+)/g, (m) => `<span class="w">${m}</span>`);
+}
+function pop(e, t, a, dur = 0.45, from = 60) {
+  const x = prog(t, a, a + dur);
+  e.style.opacity = clamp(x * 2);
+  e.style.transform = `translateY(${(1 - eBack(x)) * from}px) scale(${0.85 + 0.15 * eBack(x)})`;
+}
+function show(e, o) { e.style.display = o > 0.001 ? "" : "none"; e.style.opacity = o; }
+
+window.render = function (t) {
+  $("b1").style.transform = `translate(${-300 + Math.sin(t * 0.25) * 120}px, ${-250 + Math.cos(t * 0.2) * 90}px)`;
+  $("b2").style.transform = `translate(${600 + Math.cos(t * 0.22) * 110}px, ${1350 + Math.sin(t * 0.3) * 120}px)`;
+  $("b3").style.transform = `translate(${700 + Math.sin(t * 0.35) * 80}px, ${200 + Math.cos(t * 0.27) * 100}px)`;
+
+  // Accroche
+  const H = CFG.hook, hook = $("hook");
+  show(hook, 1 - prog(t, H.out, H.out + 0.35));
+  hook.style.transform = `scale(${1 + prog(t, H.out, H.out + 0.35) * 0.25})`;
+  document.querySelectorAll("#hook .hw").forEach((w, i) => pop(w, t, 0.1 + i * H.wordGap, 0.45, 90));
+  strikes.forEach((k) => (k.style.width = eOut(prog(t, H.strikeAt, H.strikeAt + 0.4)) * 100 + "%"));
+
+  // Logo
+  const [la, lb] = CFG.logoShow, logo = $("logo");
+  show(logo, win(t, la, lb, 0.05, 0.3));
+  const li = logo.querySelector("img"), lx = prog(t, la + 0.05, la + 0.75);
+  li.style.transform = `scale(${eBack(lx)}) rotate(${(1 - eOut(lx)) * -200}deg)`;
+  $("lw").style.clipPath = `inset(0 ${100 - eOut(prog(t, la + 0.55, la + 1.05)) * 100}% 0 0)`;
+
+  // Téléphone
+  const ph = $("phone"), inP = prog(t, CFG.phone[0], CFG.phone[0] + 0.7), outP = prog(t, CFG.phone[1], CFG.phone[1] + 0.6);
+  show(ph, inP > 0 && outP < 1 ? 1 : 0);
+  ph.style.transform = `translateY(${(1 - eBack(inP)) * 1500 + eOut(outP) * 1600}px) rotate(${(1 - eOut(inP)) * 8}deg)`;
+  SHOTS.forEach(([, a, b, z], i) => {
+    const s = shotEls[i];
+    const enter = i === 0 ? 1 : eOut(prog(t, a, a + 0.45));
+    const leave = eOut(prog(t, b, b + 0.45));
+    const vis = t >= a && t < b + 0.45;
+    s.d.style.display = vis ? "" : "none";
+    if (!vis) return;
+    s.d.style.zIndex = i;
+    s.d.style.transform = `translateX(${(1 - enter) * 600 - leave * 180}px)`;
+    s.d.style.filter = leave > 0 ? `brightness(${1 - leave * 0.4})` : "";
+    if (z) {
+      const k = z[0] + (z[1] - z[0]) * eOut(prog(t, a + 0.3, b));
+      s.z.style.transformOrigin = `${z[2] * S}px ${z[3] * S}px`;
+      s.z.style.transform = `scale(${k})`;
+    }
+  });
+  MARKS.forEach((m, i) => {
+    const e = markEls[i];
+    if (m[7] === "ring") {
+      show(e, win(t, m[5], m[6], 0.25, 0.2));
+      e.style.transform = `scale(${1 + 0.025 * Math.sin((t - m[5]) * 7) + (1 - eBack(prog(t, m[5], m[5] + 0.35))) * 0.15})`;
+    } else {
+      const x = prog(t, m[5], m[6]);
+      show(e, x > 0 && x < 1 ? 1 - x : 0);
+      e.style.transform = `scale(${0.4 + x * 1.4})`;
+    }
+  });
+  BARS.forEach(([, , , w, , p0, p1, a, d], i) => (barEls[i].style.width = w * S * (p0 + (p1 - p0) * eOut(prog(t, a, a + d))) + "px"));
+
+  // Titres + étiquettes
+  let hi = -1;
+  HEADS.forEach(([a], i) => { if (t >= a) hi = i; });
+  const head = $("head");
+  if (hi < 0) show(head, 0);
+  else {
+    if (hi !== headIdx) setHead(hi);
+    const next = HEADS[hi + 1] ? HEADS[hi + 1][0] : END;
+    show(head, 1 - prog(t, next - 0.15, next));
+    head.querySelectorAll(".w").forEach((w, i) => pop(w, t, HEADS[hi][0] + i * 0.06, 0.4, 50));
+  }
+  const pill = $("pill"), pc = PILLS.find(([a, b]) => t >= a && t < b);
+  show(pill, pc ? 1 : 0);
+  if (pc) { pill.firstElementChild.textContent = pc[2]; pop(pill.firstElementChild, t, pc[0], 0.35, 30); }
+
+  // Cartes, pastilles, chrono
+  CARDS.forEach(([, val, suf, a, b], i) => {
+    const { e, n } = cardEls[i];
+    show(e, win(t, a, b, 0.3, 0.3));
+    if (t >= a) pop(e, t, a, 0.5, 80);
+    n.textContent = typeof val === "number" ? fmt(val * eOut(prog(t, a + 0.3, a + 1.7))) + suf : val + suf;
+  });
+  CHIPS.forEach(([, , , a, b], i) => { show(chipEls[i], win(t, a, b, 0.2, 0.3)); if (t >= a) pop(chipEls[i], t, a); });
+  if (timer) {
+    const [a, b, max] = TIMER;
+    show(timer, win(t, a, b, 0.3, 0.3)); pop(timer, t, a, 0.45, 40);
+    const tp = prog(t, a + 0.4, a + 0.4 + (b - a) * 0.65);
+    timer.querySelector(".arc").setAttribute("stroke-dashoffset", 402 * (1 - tp));
+    timer.querySelector(".tt").textContent = Math.round(tp * max) + " s";
+  }
+
+  // Carte de fin
+  const E = CFG.end, end = $("end");
+  show(end, prog(t, E.at, E.at + 0.25));
+  const ei = end.querySelector("img"), ex = prog(t, E.at + 0.05, E.at + 0.7);
+  ei.style.transform = `scale(${eBack(ex)}) rotate(${(1 - eOut(ex)) * -200}deg)`;
+  $("ew").style.clipPath = `inset(0 ${100 - eOut(prog(t, E.at + 0.45, E.at + 0.95)) * 100}% 0 0)`;
+  document.querySelectorAll("#slogan .w").forEach((w, i) => pop(w, t, E.sloganAt + i * 0.22, 0.4, 50));
+  const url = $("url");
+  show(url, prog(t, E.urlAt, E.urlAt + 0.25));
+  if (t >= E.urlAt) pop(url, t, E.urlAt, 0.4, 40);
+  url.textContent = E.url.slice(0, Math.round(prog(t, E.urlAt + 0.3, E.ctaAt) * E.url.length));
+  const cta = $("cta");
+  show(cta, prog(t, E.ctaAt, E.ctaAt + 0.3));
+  cta.style.transform = t >= E.ctaAt ? `scale(${eBack(prog(t, E.ctaAt, E.ctaAt + 0.45)) * (1 + 0.04 * Math.sin((t - E.ctaAt) * 6))})` : "scale(0)";
+
+  // Sous-titres
+  const sub = $("sub");
+  let si = -1;
+  SUBS.forEach(([a], i) => { if (t >= a) si = i; });
+  const txt = si >= 0 ? SUBS[si][1] : "";
+  show(sub, txt ? win(t, SUBS[si][0], SUBS[si + 1] ? SUBS[si + 1][0] : END, 0.12, 0.08) : 0);
+  if (sub.firstElementChild.textContent !== txt) sub.firstElementChild.textContent = txt;
+};
+window.ready = Promise.all([...document.images].map((i) => (i.complete ? 1 : new Promise((r) => { i.onload = r; i.onerror = r; }))));
+window.DURATION = END;
+render(0);
+</script>
+</body>
+</html>
